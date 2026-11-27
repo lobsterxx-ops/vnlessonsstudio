@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dạy Tiếng Việt — Sequential Text & Teaching Stage</title>
+  
+  <!-- Google Fonts with full Vietnamese diacritic support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            viet: ['"Be Vietnam Pro"', 'Inter', 'sans-serif'],
+            ui: ['Inter', '"Be Vietnam Pro"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Animations & Theme Variables */
+    :root {
+      --bg-stage: #faf9f6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1efe9;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-dimmed: rgba(24, 24, 27, 0.28);
+      --border-color: #e4e2dc;
+      --accent: #059669; /* Emerald 600 */
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --accent-amber: #d97706;
+    }
+
+    [data-theme="light"] {
+      --bg-stage: #ffffff;
+      --bg-surface: #f8fafc;
+      --bg-subtle: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-dimmed: rgba(15, 23, 42, 0.25);
+      --border-color: #e2e8f0;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.1);
+      --accent-amber: #d97706;
+    }
+
+    [data-theme="dark"] {
+      --bg-stage: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-subtle: #162032;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-dimmed: rgba(248, 250, 252, 0.24);
+      --border-color: #334155;
+      --accent: #34d399; /* Emerald 400 */
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --accent-amber: #fbbf24;
+    }
+
+    body {
+      font-family: 'Inter', 'Be Vietnam Pro', sans-serif;
+      background-color: var(--bg-stage);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .stage-bg { background-color: var(--bg-stage); }
+    .surface-bg { background-color: var(--bg-surface); }
+    .subtle-bg { background-color: var(--bg-subtle); }
+    .theme-border { border-color: var(--border-color); }
+    .theme-text { color: var(--text-primary); }
+    .theme-muted { color: var(--text-secondary); }
+    .theme-accent { color: var(--accent); }
+    .theme-accent-bg { background-color: var(--accent); }
+    .theme-accent-soft { background-color: var(--accent-soft); }
+
+    /* Sequential Animation Keyframes */
+    @keyframes fadeSlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes wordPop {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.92);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(-2px) scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .anim-fade-up {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-word-pop {
+      display: inline-block;
+      opacity: 0;
+      animation: wordPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Typewriter cursor */
+    .typing-cursor::after {
+      content: '▋';
+      display: inline-block;
+      margin-left: 3px;
+      color: var(--accent);
+      animation: blinkCursor 0.8s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Karaoke Dimming Mode */
+    .karaoke-dimmed {
+      color: var(--text-dimmed) !important;
+      transform: scale(0.985);
+      transition: all 0.35s ease;
+    }
+
+    .karaoke-active {
+      color: var(--accent) !important;
+      transform: scale(1);
+      transition: all 0.35s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.55);
+    }
+
+    /* Hide UI chrome in clean focus mode if desired */
+    .focus-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body data-theme="paper" class="min-h-screen flex flex-col select-none">
+
+  <!-- TOP HEADER & TEACHING TOOLBAR -->
+  <header id="topBar" class="sticky top-0 z-30 surface-bg border-b theme-border px-3 sm:px-6 py-2.5 shadow-sm transition-all duration-300">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      
+      <!-- Brand & Lesson Title -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="toggleEditorBtn" onclick="toggleEditorDrawer()" class="flex items-center gap-2 px-3 py-2 rounded-xl theme-accent-bg text-white font-medium text-sm shadow-sm hover:opacity-95 active:scale-95 transition cursor-pointer" title="Edit Lesson (E)">
+          <i data-lucide="file-edit" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Lesson Editor</span>
+        </button>
+
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="activeLessonTitle" class="font-viet font-bold text-sm sm:text-base truncate max-w-[180px] sm:max-w-xs">
+              Bài 1: Chào hỏi cơ bản
+            </span>
+            <span id="progressBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full theme-accent-soft theme-accent">
+              1 / 8
+            </span>
+          </div>
+          <span class="text-[11px] theme-muted hidden md:inline">Vietnamese Live Teaching & Teleprompter Stage</span>
+        </div>
+      </div>
+
+      <!-- Center Controls: Animation Style & Reveal Granularity -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        
+        <!-- Animation Style Selector -->
+        <div class="flex items-center subtle-bg rounded-xl p-1 border theme-border" title="Text Animation Style">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 ml-2 mr-1 theme-accent hidden sm:inline"></i>
+          <select id="animStyleSelect" onchange="changeAnimStyle(this.value)" class="bg-transparent text-xs sm:text-sm font-medium pr-2 py-1 focus:outline-none cursor-pointer theme-text">
+            <option value="fade-up" class="text-slate-900">Fade & Slide Up</option>
+            <option value="word-pop" class="text-slate-900">Word-by-Word Pop</option>
+            <option value="typewriter" class="text-slate-900">Typewriter Effect</option>
+            <option value="karaoke" class="text-slate-900">Karaoke Focus</option>
+          </select>
+        </div>
+
+        <!-- Step Unit Selector (Line vs Word-by-Word Manual) -->
+        <div class="flex items-center subtle-bg rounded-xl p-1 border theme-border" title="Manual Step Granularity">
+          <button id="stepLineBtn" onclick="setStepGranularity('line')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-emerald-700 shadow-sm">
+            By Line
+          </button>
+          <button id="stepWordBtn" onclick="setStepGranularity('word')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer theme-muted">
+            By Word
+          </button>
+        </div>
+
+        <!-- Translation Toggle -->
+        <button id="toggleTransBtn" onclick="toggleTranslations()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border theme-border subtle-bg hover:opacity-85 text-xs sm:text-sm font-medium transition cursor-pointer" title="Toggle English Translations / Notes (T)">
+          <i data-lucide="languages" class="w-4 h-4 text-amber-600"></i>
+          <span id="transBtnLabel" class="hidden md:inline">Meaning: ON</span>
+        </button>
+
+      </div>
+
+      <!-- Right Controls: Font Size, Theme, Fullscreen -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Font Size Controls -->
+        <div class="hidden sm:flex items-center subtle-bg rounded-xl p-1 border theme-border" title="Typography Size">
+          <button onclick="setFontSize('sm')" data-size="sm" class="size-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer">S</button>
+          <button onclick="setFontSize('md')" data-size="md" class="size-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer">M</button>
+          <button onclick="setFontSize('lg')" data-size="lg" class="size-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer">L</button>
+          <button onclick="setFontSize('xl')" data-size="xl" class="size-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer">XL</button>
+        </div>
+
+        <!-- Theme Switcher -->
+        <div class="flex items-center subtle-bg rounded-xl p-1 border theme-border" title="Classroom Display Theme">
+          <button onclick="setTheme('paper')" data-theme-btn="paper" class="theme-btn p-1.5 rounded-lg transition cursor-pointer" title="Warm Paper (Easy on eyes)">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="setTheme('light')" data-theme-btn="light" class="theme-btn p-1.5 rounded-lg transition cursor-pointer" title="Crisp Daylight">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="setTheme('dark')" data-theme-btn="dark" class="theme-btn p-1.5 rounded-lg transition cursor-pointer" title="Dark Studio">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Fullscreen Button -->
+        <button onclick="toggleFullscreen()" class="p-2 rounded-xl border theme-border subtle-bg hover:opacity-80 transition cursor-pointer" title="Fullscreen Presentation (F)">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thin Progress Bar -->
+    <div class="w-full h-1 subtle-bg mt-2.5 rounded-full overflow-hidden">
+      <div id="topProgressBar" class="h-full theme-accent-bg transition-all duration-300" style="width: 12.5%;"></div>
+    </div>
+  </header>
+
+  <!-- SLIDE-OVER LESSON EDITOR DRAWER -->
+  <div id="editorBackdrop" onclick="toggleEditorDrawer(false)" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  
+  <aside id="editorDrawer" class="fixed top-0 left-0 bottom-0 w-full max-w-xl surface-bg border-r theme-border z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+    <!-- Drawer Header -->
+    <div class="p-4 sm:p-5 border-b theme-border flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="p-2 rounded-xl theme-accent-soft theme-accent">
+          <i data-lucide="pen-tool" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="font-bold text-base sm:text-lg">Lesson Editor & Library</h2>
+          <p class="text-xs theme-muted">Type or paste Vietnamese text to animate line-by-line</p>
+        </div>
+      </div>
+      <button onclick="toggleEditorDrawer(false)" class="p-2 rounded-xl subtle-bg hover:opacity-80 transition cursor-pointer">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Content -->
+    <div id="drawerBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 select-text relative">
+      
+      <!-- Drag-and-Drop JSON Overlay -->
+      <div id="jsonDropOverlay" class="hidden absolute inset-3 z-20 rounded-2xl border-2 border-dashed border-emerald-500 theme-accent-soft backdrop-blur-xs flex flex-col items-center justify-center text-center p-6 pointer-events-none">
+        <div class="p-3 rounded-2xl theme-accent-bg text-white mb-2 shadow-md">
+          <i data-lucide="file-json" class="w-7 h-7"></i>
+        </div>
+        <p class="font-bold text-base theme-text">Drop Vietnamese Lesson JSON File Here</p>
+        <p class="text-xs theme-muted mt-1">Supports single lesson or full curriculum backup (.json)</p>
+      </div>
+
+      <!-- Saved Lessons Library -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold uppercase tracking-wider theme-muted">Saved Lessons</label>
+          <button onclick="createNewBlankLesson()" class="text-xs font-semibold theme-accent hover:underline flex items-center gap-1 cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Lesson
+          </button>
+        </div>
+        <div id="savedLessonsList" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- JSON Backup, Export & Import Toolbar -->
+      <div class="p-3 rounded-xl border theme-border subtle-bg space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider theme-muted flex items-center gap-1.5">
+            <i data-lucide="database" class="w-3.5 h-3.5 theme-accent"></i>
+            <span>Backup & Share (JSON)</span>
+          </span>
+          <button onclick="copyCurrentLessonJson()" class="text-[11px] font-semibold theme-muted hover:theme-accent flex items-center gap-1 transition cursor-pointer" title="Copy current lesson as JSON to clipboard">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span>Copy JSON</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="exportCurrentLessonJson()" class="px-2.5 py-2 rounded-xl border theme-border surface-bg hover:opacity-85 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer" title="Download current lesson as .json">
+            <i data-lucide="download" class="w-3.5 h-3.5 theme-accent shrink-0"></i>
+            <span class="truncate">Export One</span>
+          </button>
+
+          <button onclick="exportAllLessonsJson()" class="px-2.5 py-2 rounded-xl border theme-border surface-bg hover:opacity-85 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer" title="Download all saved lessons as backup .json">
+            <i data-lucide="folder-down" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+            <span class="truncate">Export All</span>
+          </button>
+
+          <button onclick="triggerJsonFilePicker()" class="px-2.5 py-2 rounded-xl theme-accent-soft border border-emerald-500/25 theme-accent hover:opacity-90 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer" title="Import .json lesson or backup file">
+            <i data-lucide="upload" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">Import JSON</span>
+          </button>
+        </div>
+
+        <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" onchange="handleJsonFileInput(event)" />
+        <p class="text-[11px] theme-muted text-center">
+          Tip: You can also drag &amp; drop a <code class="font-mono">.json</code> file anywhere into this panel.
+        </p>
+      </div>
+
+      <!-- Lesson Title Input -->
+      <div class="space-y-1.5">
+        <label for="lessonTitleInput" class="block text-xs font-bold uppercase tracking-wider theme-muted">Lesson Title</label>
+        <input id="lessonTitleInput" type="text" placeholder="e.g., Bài 1: Chào hỏi & Giới thiệu" class="w-full px-3.5 py-2.5 rounded-xl border theme-border subtle-bg font-viet font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+
+      <!-- Formatting Tip Box -->
+      <div class="p-3.5 rounded-xl theme-accent-soft border border-emerald-500/20 text-xs space-y-1.5">
+        <div class="font-bold theme-accent flex items-center gap-1.5">
+          <i data-lucide="lightbulb" class="w-4 h-4"></i>
+          <span>Teacher Formatting Tips:</span>
+        </div>
+        <ul class="list-disc list-inside space-y-1 theme-text opacity-90">
+          <li>Put each spoken phrase or sentence on a <strong>new line</strong>.</li>
+          <li>Add optional translation or pronunciation note using <code class="px-1.5 py-0.5 rounded bg-black/10 font-mono">|</code> (e.g., <span class="font-viet font-medium">Xin chào! | Hello!</span>).</li>
+          <li>Use <code class="px-1.5 py-0.5 rounded bg-black/10 font-mono">---</code> on a line by itself to start a fresh slide/section!</li>
+        </ul>
+      </div>
+
+      <!-- Lesson Content Textarea -->
+      <div class="space-y-1.5 flex-1 flex flex-col">
+        <div class="flex items-center justify-between">
+          <label for="lessonContentInput" class="block text-xs font-bold uppercase tracking-wider theme-muted">Vietnamese Lesson Script</label>
+          <span id="lineCountPreview" class="text-xs theme-muted">0 lines</span>
+        </div>
+        <textarea id="lessonContentInput" rows="12" placeholder="Xin chào các bạn! | Hello everyone!&#10;Hôm nay chúng ta học tiếng Việt. | Today we learn Vietnamese." class="w-full px-4 py-3 rounded-xl border theme-border subtle-bg font-viet text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-y"></textarea>
+      </div>
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="p-4 border-t theme-border subtle-bg flex flex-wrap items-center justify-between gap-2">
+      <button id="deleteLessonBtn" onclick="deleteCurrentLesson()" class="px-3.5 py-2.5 rounded-xl text-rose-600 hover:bg-rose-500/10 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+        <span>Delete</span>
+      </button>
+      
+      <div class="flex items-center gap-2">
+        <button onclick="saveLessonToStorage()" class="px-4 py-2.5 rounded-xl border theme-border surface-bg hover:opacity-85 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="bookmark-check" class="w-4 h-4 theme-accent"></i>
+          <span>Save Lesson</span>
+        </button>
+        <button onclick="applyLessonAndStart()" class="px-5 py-2.5 rounded-xl theme-accent-bg text-white text-xs sm:text-sm font-bold shadow-md hover:opacity-95 flex items-center gap-1.5 transition cursor-pointer">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          <span>Present Now</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN PRESENTATION STAGE -->
+  <main id="presentationStage" class="flex-1 flex flex-col justify-between max-w-5xl w-full mx-auto px-4 sm:px-8 md:px-12 py-6 sm:py-10 relative">
+    
+    <!-- Section / Slide Indicator Pill (if lesson has --- breaks) -->
+    <div id="sectionHeader" class="flex items-center justify-between mb-4">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full subtle-bg border theme-border text-xs font-medium theme-muted">
+        <span class="w-2 h-2 rounded-full theme-accent-bg animate-pulse"></span>
+        <span id="sectionIndicator">Section 1 of 1</span>
+      </div>
+
+      <!-- Mobile Font Size Quick Toggle -->
+      <div class="flex sm:hidden items-center gap-1 subtle-bg rounded-lg p-1 border theme-border">
+        <button onclick="cycleFontSize()" class="px-2 py-0.5 text-xs font-bold theme-text">Aa+</button>
+      </div>
+    </div>
+
+    <!-- Dynamic Text Lines Container -->
+    <div id="linesContainer" class="flex-1 flex flex-col justify-center space-y-5 sm:space-y-7 my-auto py-4">
+      <!-- Animated lines render here -->
+    </div>
+
+    <!-- Empty / Ready Prompt when 0 lines revealed -->
+    <div id="readyPrompt" class="hidden flex-col items-center justify-center text-center py-16 space-y-4">
+      <div class="w-16 h-16 rounded-2xl theme-accent-soft theme-accent flex items-center justify-center shadow-sm">
+        <i data-lucide="mic" class="w-8 h-8"></i>
+      </div>
+      <h3 class="font-viet text-2xl sm:text-3xl font-bold">Sẵn sàng giảng bài!</h3>
+      <p class="theme-muted text-sm sm:text-base max-w-md">
+        Press <kbd class="px-2 py-1 rounded border theme-border subtle-bg font-mono text-xs font-bold">Space</kbd>, <kbd class="px-2 py-1 rounded border theme-border subtle-bg font-mono text-xs font-bold">→</kbd>, or tap <strong>Next Phrase</strong> below as you begin speaking.
+      </p>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM LIVE TEACHING CONTROL DOCK -->
+  <footer id="bottomDock" class="sticky bottom-0 z-20 surface-bg border-t theme-border px-3 sm:px-6 py-3 shadow-lg transition-all duration-300">
+    <div class="max-w-5xl mx-auto flex flex-col gap-2.5">
+      
+      <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+        
+        <!-- Left: Reset & Previous -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button onclick="resetPresentation()" class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-xl border theme-border subtle-bg hover:opacity-80 active:scale-95 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" title="Reset Lesson (R)">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Reset</span>
+          </button>
+
+          <button id="prevBtn" onclick="stepBackward()" class="p-2.5 sm:px-4 sm:py-2.5 rounded-xl border theme-border subtle-bg hover:opacity-80 active:scale-95 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold cursor-pointer" title="Previous Step (Left Arrow)">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Back</span>
+          </button>
+        </div>
+
+        <!-- Center Primary Action: Next Reveal Button -->
+        <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-center">
+          <button id="nextBtn" onclick="stepForward()" class="w-full sm:w-auto min-w-[170px] sm:min-w-[220px] px-5 py-3 rounded-2xl theme-accent-bg text-white font-bold text-sm sm:text-base shadow-md hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2.5 cursor-pointer" title="Reveal Next (Space or Right Arrow)">
+            <span id="nextBtnText">Next Phrase</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+
+          <button onclick="revealAllInSection()" class="p-3 rounded-xl border theme-border subtle-bg hover:opacity-80 active:scale-95 transition text-xs font-semibold cursor-pointer" title="Reveal All Lines in Current Section">
+            <i data-lucide="chevrons-down" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Right: Auto-Play & Speed Slider -->
+        <div class="flex items-center gap-2 subtle-bg border theme-border rounded-2xl px-2.5 py-1.5">
+          <button id="autoPlayBtn" onclick="toggleAutoPlay()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer theme-accent-soft theme-accent" title="Toggle Auto-Play Timed Reveal">
+            <i id="autoPlayIcon" data-lucide="play-circle" class="w-4 h-4"></i>
+            <span id="autoPlayLabel">Auto</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 pr-1" title="Auto-Play Delay Speed">
+            <i data-lucide="gauge" class="w-3.5 h-3.5 theme-muted hidden sm:inline"></i>
+            <input id="speedSlider" type="range" min="1" max="8" step="0.5" value="3" oninput="updateSpeedLabel(this.value)" class="w-16 sm:w-20 accent-emerald-600 cursor-pointer" />
+            <span id="speedValueLabel" class="text-[11px] font-mono font-semibold theme-muted w-7">3.0s</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Subtle Keyboard Shortcut Hints -->
+      <div class="hidden md:flex items-center justify-center gap-5 text-[11px] theme-muted pt-0.5">
+        <span><kbd class="px-1.5 py-0.5 rounded border theme-border subtle-bg font-mono">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded border theme-border subtle-bg font-mono">→</kbd> Next</span>
+        <span><kbd class="px-1.5 py-0.5 rounded border theme-border subtle-bg font-mono">←</kbd> Back</span>
+        <span><kbd class="px-1.5 py-0.5 rounded border theme-border subtle-bg font-mono">T</kbd> Toggle Meaning</span>
+        <span><kbd class="px-1.5 py-0.5 rounded border theme-border subtle-bg font-mono">R</kbd> Reset</span>
+        <span><kbd class="px-1.5 py-0.5 rounded border theme-border subtle-bg font-mono">E</kbd> Edit Lesson</span>
+        <span><kbd class="px-1.5 py-0.5 rounded border theme-border subtle-bg font-mono">F</kbd> Fullscreen</span>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION MESSAGE BOX -->
+  <div id="toastBox" class="fixed top-20 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="surface-bg border theme-border shadow-xl rounded-2xl px-4 py-3 flex items-center gap-2.5 text-sm font-medium">
+      <i data-lucide="check-circle-2" class="w-4 h-4 theme-accent"></i>
+      <span id="toastText">Saved!</span>
+    </div>
+  </div>
+
+  <!-- IMPORT JSON CONFIRMATION MODAL (MERGE VS REPLACE) -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="surface-bg border theme-border rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="p-2.5 rounded-xl theme-accent-soft theme-accent shrink-0">
+          <i data-lucide="file-json" class="w-6 h-6"></i>
+        </div>
+        <div class="space-y-1">
+          <h3 class="font-bold text-base sm:text-lg">Import Vietnamese Lessons</h3>
+          <p id="importModalSummary" class="text-xs sm:text-sm theme-muted">
+            Found 3 valid lessons in this JSON file. How would you like to import them?
+          </p>
+        </div>
+      </div>
+
+      <div id="importPreviewList" class="max-h-36 overflow-y-auto subtle-bg border theme-border rounded-xl p-3 space-y-1.5 text-xs font-viet">
+        <!-- Preview of imported lesson titles -->
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-2">
+        <button onclick="closeImportModal()" class="px-3.5 py-2 rounded-xl border theme-border subtle-bg hover:opacity-80 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="confirmJsonImport('replace')" class="px-3.5 py-2 rounded-xl border border-rose-500/30 text-rose-600 hover:bg-rose-500/10 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Replace all current saved lessons with imported ones">
+          Replace Library
+        </button>
+        <button onclick="confirmJsonImport('merge')" class="px-4 py-2 rounded-xl theme-accent-bg text-white text-xs sm:text-sm font-bold shadow-md hover:opacity-95 transition cursor-pointer" title="Keep existing lessons and add imported ones">
+          Merge (Add to Library)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT SAMPLE VIETNAMESE LESSONS
+    // =========================================================================
+    const DEFAULT_LESSONS = [
+      {
+        id: 'lesson-greetings',
+        title: 'Bài 1: Chào hỏi & Giới thiệu (Greetings)',
+        content: `Xin chào các bạn! | Hello everyone!
+Chào buổi sáng! | Good morning!
+Tên tôi là Minh. | My name is Minh.
+Tôi là giáo viên tiếng Việt. | I am a Vietnamese teacher.
+Rất vui được gặp các bạn! | Very nice to meet you all!
+---
+Hôm nay bạn có khỏe không? | How are you today?
+Cảm ơn bạn, tôi rất khỏe. | Thank you, I am very well.
+Còn bạn thì sao? | And how about you?
+Hẹn gặp lại nhé! | See you again!`
+      },
+      {
+        id: 'lesson-tones',
+        title: 'Bài 2: 6 Thanh điệu Tiếng Việt (The 6 Tones)',
+        content: `Tiếng Việt có sáu thanh điệu. | Vietnamese has six tones.
+1. Thanh ngang: ma | Level tone: ghost
+2. Thanh huyền: mà | Falling tone: but / which
+3. Thanh sắc: má | Rising tone: mother / cheek
+4. Thanh hỏi: mả | Dipping-rising tone: tomb
+5. Thanh ngã: mã | Broken rising tone: horse / code
+6. Thanh nặng: mạ | Heavy glottal tone: rice seedling
+---
+Thực hành câu: Ma mà má mả mã mạ! | Practice sentence combining all 6 tones!`
+      },
+      {
+        id: 'lesson-cafe',
+        title: 'Bài 3: Gọi cà phê sữa đá (Ordering Coffee)',
+        content: `Cho tôi xem thực đơn nhé. | Please let me see the menu.
+Quán mình có món gì ngon? | What delicious drinks do you have?
+Cho tôi một ly cà phê sữa đá. | Give me one iced milk coffee.
+Ít đường và nhiều sữa nhé! | Less sugar and extra condensed milk, please!
+Bao nhiêu tiền tất cả ạ? | How much is everything?
+Cảm ơn em rất nhiều! | Thank you very much!`
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      lessons: [],
+      currentLessonId: 'lesson-greetings',
+      sections: [], // Array of sections, each section is array of { vi, en, words }
+      currentSectionIndex: 0,
+      revealedLineCount: 1, // Number of lines revealed in current section
+      revealedWordCount: 0, // Used when stepGranularity === 'word'
+      stepGranularity: 'line', // 'line' | 'word'
+      animStyle: 'fade-up', // 'fade-up' | 'word-pop' | 'typewriter' | 'karaoke'
+      showTranslations: true,
+      fontSize: 'lg', // 'sm' | 'md' | 'lg' | 'xl'
+      theme: 'paper', // 'paper' | 'light' | 'dark'
+      isAutoPlaying: false,
+      autoPlayDelay: 3.0, // seconds
+      autoPlayTimer: null,
+      typewriterTimer: null,
+      isDrawerOpen: false,
+      pendingImportedLessons: []
+    };
+
+    // Font size mapping classes
+    const FONT_SIZE_MAP = {
+      sm: { vi: 'text-xl sm:text-2xl md:text-3xl', en: 'text-sm sm:text-base' },
+      md: { vi: 'text-2xl sm:text-3xl md:text-4xl', en: 'text-base sm:text-lg' },
+      lg: { vi: 'text-3xl sm:text-4xl md:text-5xl', en: 'text-lg sm:text-xl' },
+      xl: { vi: 'text-4xl sm:text-5xl md:text-6xl', en: 'text-xl sm:text-2xl' }
+    };
+
+    // =========================================================================
+    // 3. INITIALIZATION & STORAGE
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLessonsFromStorage();
+      loadPreferences();
+      selectLesson(state.currentLessonId, false);
+      updateFontSizeUI();
+      updateThemeUI();
+      lucide.createIcons();
+    });
+
+    function loadLessonsFromStorage() {
+      try {
+        const stored = localStorage.getItem('vn_teleprompter_lessons_v1');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.lessons = parsed;
+            state.currentLessonId = parsed[0].id;
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not read localStorage:', e);
+      }
+      state.lessons = JSON.parse(JSON.stringify(DEFAULT_LESSONS));
+      state.currentLessonId = state.lessons[0].id;
+    }
+
+    function persistLessons() {
+      try {
+        localStorage.setItem('vn_teleprompter_lessons_v1', JSON.stringify(state.lessons));
+      } catch (e) {
+        console.warn('Could not save to localStorage:', e);
+      }
+    }
+
+    function loadPreferences() {
+      try {
+        const prefs = JSON.parse(localStorage.getItem('vn_teleprompter_prefs_v1') || '{}');
+        if (prefs.theme) state.theme = prefs.theme;
+        if (prefs.fontSize) state.fontSize = prefs.fontSize;
+        if (prefs.animStyle) {
+          state.animStyle = prefs.animStyle;
+          document.getElementById('animStyleSelect').value = prefs.animStyle;
+        }
+        if (typeof prefs.showTranslations === 'boolean') {
+          state.showTranslations = prefs.showTranslations;
+          updateTranslationBtnUI();
+        }
+      } catch (e) {}
+      document.body.setAttribute('data-theme', state.theme);
+    }
+
+    function savePreferences() {
+      try {
+        localStorage.setItem('vn_teleprompter_prefs_v1', JSON.stringify({
+          theme: state.theme,
+          fontSize: state.fontSize,
+          animStyle: state.animStyle,
+          showTranslations: state.showTranslations
+        }));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. PARSING LESSON SCRIPT INTO STRUCTURED SECTIONS & LINES
+    // =========================================================================
+    function parseLessonContent(rawText) {
+      const rawSections = rawText.split(/^\s*---\s*$/m);
+      const parsedSections = rawSections
+        .map(sec => {
+          const lines = sec
+            .split('\n')
+            .map(l => l.trim())
+            .filter(l => l.length > 0)
+            .map(l => {
+              const pipeIdx = l.indexOf('|');
+              let vi = l;
+              let en = '';
+              if (pipeIdx !== -1) {
+                vi = l.slice(0, pipeIdx).trim();
+                en = l.slice(pipeIdx + 1).trim();
+              }
+              const words = vi.split(/\s+/).filter(Boolean);
+              return { vi, en, words };
+            });
+          return lines;
+        })
+        .filter(sec => sec.length > 0);
+
+      return parsedSections.length > 0 ? parsedSections : [[{ vi: 'Chưa có nội dung bài học.', en: 'No lesson content yet.', words: ['Chưa', 'có', 'nội', 'dung', 'bài', 'học.'] }]];
+    }
+
+    function selectLesson(lessonId, showNotice = true) {
+      stopAutoPlay();
+      const lesson = state.lessons.find(l => l.id === lessonId) || state.lessons[0];
+      state.currentLessonId = lesson.id;
+      state.sections = parseLessonContent(lesson.content);
+      state.currentSectionIndex = 0;
+      state.revealedLineCount = 1;
+      state.revealedWordCount = state.sections[0][0]?.words.length || 0;
+
+      // Update UI
+      document.getElementById('activeLessonTitle').textContent = lesson.title;
+      document.getElementById('lessonTitleInput').value = lesson.title;
+      document.getElementById('lessonContentInput').value = lesson.content;
+      updateLineCountPreview();
+      renderSavedLessonsList();
+      renderStage(true);
+
+      if (showNotice) {
+        showToast(`Loaded: ${lesson.title}`);
+      }
+    }
+
+    // =========================================================================
+    // 5. SEQUENTIAL PRESENTATION ENGINE (STEP FORWARD / BACK / AUTO-PLAY)
+    // =========================================================================
+    function getCurrentSection() {
+      return state.sections[state.currentSectionIndex] || [];
+    }
+
+    function stepForward() {
+      const currentSec = getCurrentSection();
+      if (!currentSec.length) return;
+
+      // Mode A: Word-by-Word Manual Step
+      if (state.stepGranularity === 'word') {
+        if (state.revealedLineCount === 0) {
+          state.revealedLineCount = 1;
+          state.revealedWordCount = 1;
+          renderStage(true);
+          return;
+        }
+
+        const activeLineIdx = state.revealedLineCount - 1;
+        const activeLine = currentSec[activeLineIdx];
+
+        if (activeLine && state.revealedWordCount < activeLine.words.length) {
+          state.revealedWordCount++;
+          renderStage(false, true);
+          return;
+        } else if (state.revealedLineCount < currentSec.length) {
+          state.revealedLineCount++;
+          state.revealedWordCount = 1;
+          renderStage(true);
+          return;
+        }
+      } else {
+        // Mode B: Line-by-Line Manual Step
+        if (state.revealedLineCount < currentSec.length) {
+          state.revealedLineCount++;
+          const lineObj = currentSec[state.revealedLineCount - 1];
+          state.revealedWordCount = lineObj ? lineObj.words.length : 0;
+          renderStage(true);
+          return;
+        }
+      }
+
+      // If current section is complete, advance to next section if available
+      if (state.currentSectionIndex < state.sections.length - 1) {
+        state.currentSectionIndex++;
+        state.revealedLineCount = 1;
+        const firstLine = getCurrentSection()[0];
+        state.revealedWordCount = state.stepGranularity === 'word' ? 1 : (firstLine ? firstLine.words.length : 0);
+        renderStage(true);
+      } else {
+        // Reached end of entire lesson
+        stopAutoPlay();
+        showToast('End of lesson reached!');
+      }
+    }
+
+    function stepBackward() {
+      stopAutoPlay();
+      const currentSec = getCurrentSection();
+      if (!currentSec.length) return;
+
+      if (state.stepGranularity === 'word' && state.revealedLineCount > 0) {
+        if (state.revealedWordCount > 1) {
+          state.revealedWordCount--;
+          renderStage(false, true);
+          return;
+        }
+      }
+
+      if (state.revealedLineCount > 1) {
+        state.revealedLineCount--;
+        const prevLine = currentSec[state.revealedLineCount - 1];
+        state.revealedWordCount = prevLine ? prevLine.words.length : 0;
+        renderStage(false);
+      } else if (state.currentSectionIndex > 0) {
+        state.currentSectionIndex--;
+        const prevSec = getCurrentSection();
+        state.revealedLineCount = prevSec.length;
+        const lastLine = prevSec[prevSec.length - 1];
+        state.revealedWordCount = lastLine ? lastLine.words.length : 0;
+        renderStage(false);
+      } else if (state.revealedLineCount === 1) {
+        state.revealedLineCount = 0;
+        state.revealedWordCount = 0;
+        renderStage(false);
+      }
+    }
+
+    function resetPresentation() {
+      stopAutoPlay();
+      state.currentSectionIndex = 0;
+      state.revealedLineCount = 0;
+      state.revealedWordCount = 0;
+      renderStage(false);
+      showToast('Stage reset — ready to begin!');
+    }
+
+    function revealAllInSection() {
+      stopAutoPlay();
+      const currentSec = getCurrentSection();
+      state.revealedLineCount = currentSec.length;
+      const lastLine = currentSec[currentSec.length - 1];
+      state.revealedWordCount = lastLine ? lastLine.words.length : 0;
+      renderStage(false);
+    }
+
+    // Auto-Play Timer Controls
+    function toggleAutoPlay() {
+      if (state.isAutoPlaying) {
+        stopAutoPlay();
+      } else {
+        startAutoPlay();
+      }
+    }
+
+    function startAutoPlay() {
+      state.isAutoPlaying = true;
+      updateAutoPlayUI();
+      // If at 0, immediately show first line
+      if (state.revealedLineCount === 0) {
+        stepForward();
+      }
+      state.autoPlayTimer = setInterval(() => {
+        stepForward();
+      }, state.autoPlayDelay * 1000);
+    }
+
+    function stopAutoPlay() {
+      state.isAutoPlaying = false;
+      if (state.autoPlayTimer) {
+        clearInterval(state.autoPlayTimer);
+        state.autoPlayTimer = null;
+      }
+      updateAutoPlayUI();
+    }
+
+    function updateSpeedLabel(val) {
+      state.autoPlayDelay = parseFloat(val);
+      document.getElementById('speedValueLabel').textContent = state.autoPlayDelay.toFixed(1) + 's';
+      if (state.isAutoPlaying) {
+        stopAutoPlay();
+        startAutoPlay();
+      }
+    }
+
+    function updateAutoPlayUI() {
+      const btn = document.getElementById('autoPlayBtn');
+      const label = document.getElementById('autoPlayLabel');
+      const icon = document.getElementById('autoPlayIcon');
+      if (state.isAutoPlaying) {
+        btn.classList.remove('theme-accent-soft', 'theme-accent');
+        btn.classList.add('bg-amber-500', 'text-white');
+        label.textContent = 'Pause';
+        icon.setAttribute('data-lucide', 'pause-circle');
+      } else {
+        btn.classList.add('theme-accent-soft', 'theme-accent');
+        btn.classList.remove('bg-amber-500', 'text-white');
+        label.textContent = 'Auto';
+        icon.setAttribute('data-lucide', 'play-circle');
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. STAGE RENDERING & TEXT ANIMATIONS
+    // =========================================================================
+    function renderStage(animateNewest = false, isWordIncrement = false) {
+      if (state.typewriterTimer) {
+        clearInterval(state.typewriterTimer);
+        state.typewriterTimer = null;
+      }
+
+      const container = document.getElementById('linesContainer');
+      const readyPrompt = document.getElementById('readyPrompt');
+      const currentSec = getCurrentSection();
+
+      updateProgressUI();
+
+      if (state.revealedLineCount === 0) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        readyPrompt.classList.remove('hidden');
+        readyPrompt.classList.add('flex');
+        return;
+      }
+
+      readyPrompt.classList.add('hidden');
+      readyPrompt.classList.remove('flex');
+      container.classList.remove('hidden');
+      container.innerHTML = '';
+
+      const sizeClasses = FONT_SIZE_MAP[state.fontSize];
+      const activeIdx = state.revealedLineCount - 1;
+
+      for (let i = 0; i < state.revealedLineCount; i++) {
+        const item = currentSec[i];
+        if (!item) continue;
+
+        const isNewest = (i === activeIdx);
+        const lineCard = document.createElement('div');
+        lineCard.className = 'group relative rounded-2xl px-4 sm:px-6 py-3 sm:py-4 transition-all duration-300 border border-transparent';
+
+        // Highlight active line subtly
+        if (isNewest) {
+          lineCard.classList.add('subtle-bg', 'theme-border', 'shadow-xs');
+        }
+
+        // Karaoke dimming for previous lines
+        if (state.animStyle === 'karaoke' && !isNewest) {
+          lineCard.classList.add('karaoke-dimmed');
+        }
+
+        // Apply fade-up animation to newly revealed line
+        if (isNewest && animateNewest && (state.animStyle === 'fade-up' || state.animStyle === 'karaoke')) {
+          lineCard.classList.add('anim-fade-up');
+        }
+
+        // Row wrapper: Vietnamese Text + Audio Helper Button
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-start justify-between gap-3';
+
+        const viTextEl = document.createElement('div');
+        viTextEl.className = `font-viet font-bold leading-snug tracking-tight ${sizeClasses.vi} ${
+          state.animStyle === 'karaoke' && isNewest ? 'karaoke-active' : 'theme-text'
+        }`;
+
+        // Determine visible text (for word-by-word manual step vs full line)
+        let visibleWords = item.words;
+        if (isNewest && state.stepGranularity === 'word') {
+          visibleWords = item.words.slice(0, state.revealedWordCount);
+        }
+
+        // Apply selected animation style to the newest line
+        if (isNewest && state.animStyle === 'word-pop' && (animateNewest || isWordIncrement)) {
+          visibleWords.forEach((w, wIdx) => {
+            const span = document.createElement('span');
+            span.textContent = w + ' ';
+            // If incremental word step, only animate the very last word; if full line, stagger words
+            if (isWordIncrement) {
+              if (wIdx === visibleWords.length - 1) {
+                span.className = 'anim-word-pop mr-2';
+              } else {
+                span.className = 'inline-block mr-2';
+              }
+            } else {
+              span.className = 'anim-word-pop mr-2';
+              span.style.animationDelay = `${wIdx * 75}ms`;
+            }
+            viTextEl.appendChild(span);
+          });
+        } else if (isNewest && state.animStyle === 'typewriter' && animateNewest) {
+          const fullStr = visibleWords.join(' ');
+          viTextEl.classList.add('typing-cursor');
+          let charIndex = 0;
+          viTextEl.textContent = '';
+          state.typewriterTimer = setInterval(() => {
+            charIndex++;
+            viTextEl.textContent = fullStr.slice(0, charIndex);
+            if (charIndex >= fullStr.length) {
+              clearInterval(state.typewriterTimer);
+              state.typewriterTimer = null;
+              viTextEl.classList.remove('typing-cursor');
+            }
+          }, 28);
+        } else {
+          viTextEl.textContent = visibleWords.join(' ');
+        }
+
+        topRow.appendChild(viTextEl);
+
+        // Pronunciation Audio Helper Controls (Normal & Slow)
+        const audioControls = document.createElement('div');
+        audioControls.className = 'flex items-center gap-1 shrink-0 opacity-70 group-hover:opacity-100 transition-opacity pt-1';
+        
+        const speakNormalBtn = document.createElement('button');
+        speakNormalBtn.className = 'p-2 rounded-xl subtle-bg border theme-border hover:theme-accent transition cursor-pointer';
+        speakNormalBtn.title = 'Listen to Vietnamese Pronunciation (1.0x)';
+        speakNormalBtn.innerHTML = '<i data-lucide="volume-2" class="w-4 h-4"></i>';
+        speakNormalBtn.onclick = (e) => {
+          e.stopPropagation();
+          speakVietnamese(item.vi, 1.0);
+        };
+
+        const speakSlowBtn = document.createElement('button');
+        speakSlowBtn.className = 'px-2 py-1.5 rounded-xl subtle-bg border theme-border hover:theme-accent text-[11px] font-bold transition cursor-pointer';
+        speakSlowBtn.title = 'Slow Pronunciation (0.7x)';
+        speakSlowBtn.textContent = '0.7x';
+        speakSlowBtn.onclick = (e) => {
+          e.stopPropagation();
+          speakVietnamese(item.vi, 0.7);
+        };
+
+        audioControls.appendChild(speakNormalBtn);
+        audioControls.appendChild(speakSlowBtn);
+        topRow.appendChild(audioControls);
+
+        lineCard.appendChild(topRow);
+
+        // Optional Translation / Teaching Note
+        if (item.en && state.showTranslations) {
+          const enTextEl = document.createElement('p');
+          enTextEl.className = `mt-2 font-medium theme-muted ${sizeClasses.en} ${
+            isNewest && animateNewest ? 'anim-fade-up' : ''
+          }`;
+          enTextEl.textContent = item.en;
+          lineCard.appendChild(enTextEl);
+        }
+
+        container.appendChild(lineCard);
+      }
+
+      lucide.createIcons();
+
+      // Auto-scroll smoothly to keep newest line in comfortable view
+      const lastCard = container.lastElementChild;
+      if (lastCard) {
+        lastCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function updateProgressUI() {
+      // Calculate overall progress across all sections
+      let totalLines = 0;
+      let completedLines = 0;
+
+      state.sections.forEach((sec, idx) => {
+        totalLines += sec.length;
+        if (idx < state.currentSectionIndex) {
+          completedLines += sec.length;
+        } else if (idx === state.currentSectionIndex) {
+          completedLines += state.revealedLineCount;
+        }
+      });
+
+      document.getElementById('progressBadge').textContent = `${completedLines} / ${totalLines}`;
+      document.getElementById('sectionIndicator').textContent = `Section ${state.currentSectionIndex + 1} of ${state.sections.length}`;
+
+      const pct = totalLines > 0 ? Math.round((completedLines / totalLines) * 100) : 0;
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+
+      // Update Next button text contextually
+      const currentSec = getCurrentSection();
+      const nextBtnText = document.getElementById('nextBtnText');
+      if (state.revealedLineCount === 0) {
+        nextBtnText.textContent = 'Start Speaking';
+      } else if (state.stepGranularity === 'word') {
+        const activeLine = currentSec[state.revealedLineCount - 1];
+        if (activeLine && state.revealedWordCount < activeLine.words.length) {
+          nextBtnText.textContent = 'Next Word';
+        } else if (state.revealedLineCount < currentSec.length) {
+          nextBtnText.textContent = 'Next Line';
+        } else if (state.currentSectionIndex < state.sections.length - 1) {
+          nextBtnText.textContent = 'Next Section';
+        } else {
+          nextBtnText.textContent = 'Lesson Complete';
+        }
+      } else {
+        if (state.revealedLineCount < currentSec.length) {
+          nextBtnText.textContent = 'Next Phrase';
+        } else if (state.currentSectionIndex < state.sections.length - 1) {
+          nextBtnText.textContent = 'Next Section';
+        } else {
+          nextBtnText.textContent = 'Lesson Complete';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. WEB SPEECH API (VIETNAMESE PRONUNCIATION HELPER)
+    // =========================================================================
+    function speakVietnamese(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Speech synthesis not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'vi-VN';
+      utterance.rate = rate;
+
+      // Prefer a Vietnamese voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find(v => v.lang.toLowerCase().includes('vi'));
+      if (viVoice) {
+        utterance.voice = viVoice;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Preload voices
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    // =========================================================================
+    // 8. UI CONTROLS & SETTINGS
+    // =========================================================================
+    function changeAnimStyle(val) {
+      state.animStyle = val;
+      savePreferences();
+      renderStage(true);
+    }
+
+    function setStepGranularity(mode) {
+      state.stepGranularity = mode;
+      const lineBtn = document.getElementById('stepLineBtn');
+      const wordBtn = document.getElementById('stepWordBtn');
+
+      if (mode === 'line') {
+        lineBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-emerald-700 shadow-sm';
+        wordBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer theme-muted';
+        // Snap active line to full words
+        const currentSec = getCurrentSection();
+        const activeLine = currentSec[state.revealedLineCount - 1];
+        if (activeLine) state.revealedWordCount = activeLine.words.length;
+      } else {
+        wordBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer bg-white text-emerald-700 shadow-sm';
+        lineBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer theme-muted';
+      }
+      renderStage(false);
+    }
+
+    function toggleTranslations() {
+      state.showTranslations = !state.showTranslations;
+      updateTranslationBtnUI();
+      savePreferences();
+      renderStage(false);
+    }
+
+    function updateTranslationBtnUI() {
+      const label = document.getElementById('transBtnLabel');
+      const btn = document.getElementById('toggleTransBtn');
+      if (state.showTranslations) {
+        label.textContent = 'Meaning: ON';
+        btn.classList.remove('opacity-60');
+      } else {
+        label.textContent = 'Meaning: OFF';
+        btn.classList.add('opacity-60');
+      }
+    }
+
+    function setFontSize(size) {
+      state.fontSize = size;
+      savePreferences();
+      updateFontSizeUI();
+      renderStage(false);
+    }
+
+    function cycleFontSize() {
+      const order = ['sm', 'md', 'lg', 'xl'];
+      const next = order[(order.indexOf(state.fontSize) + 1) % order.length];
+      setFontSize(next);
+    }
+
+    function updateFontSizeUI() {
+      document.querySelectorAll('.size-btn').forEach(btn => {
+        if (btn.dataset.size === state.fontSize) {
+          btn.classList.add('theme-accent-bg', 'text-white');
+          btn.classList.remove('theme-muted');
+        } else {
+          btn.classList.remove('theme-accent-bg', 'text-white');
+          btn.classList.add('theme-muted');
+        }
+      });
+    }
+
+    function setTheme(themeName) {
+      state.theme = themeName;
+      document.body.setAttribute('data-theme', themeName);
+      savePreferences();
+      updateThemeUI();
+    }
+
+    function updateThemeUI() {
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        if (btn.dataset.themeBtn === state.theme) {
+          btn.classList.add('theme-accent-bg', 'text-white');
+          btn.classList.remove('theme-muted');
+        } else {
+          btn.classList.remove('theme-accent-bg', 'text-white');
+          btn.classList.add('theme-muted');
+        }
+      });
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {
+          showToast('Fullscreen blocked by browser');
+        });
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    // =========================================================================
+    // 9. LESSON EDITOR DRAWER & CRUD
+    // =========================================================================
+    function toggleEditorDrawer(forceState) {
+      state.isDrawerOpen = typeof forceState === 'boolean' ? forceState : !state.isDrawerOpen;
+      const drawer = document.getElementById('editorDrawer');
+      const backdrop = document.getElementById('editorBackdrop');
+
+      if (state.isDrawerOpen) {
+        stopAutoPlay();
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+        renderSavedLessonsList();
+        updateLineCountPreview();
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('lessonContentInput').addEventListener('input', updateLineCountPreview);
+
+    function updateLineCountPreview() {
+      const text = document.getElementById('lessonContentInput').value;
+      const lines = text.split('\n').map(l => l.trim()).filter(l => l && l !== '---');
+      document.getElementById('lineCountPreview').textContent = `${lines.length} phrase${lines.length === 1 ? '' : 's'}`;
+    }
+
+    function renderSavedLessonsList() {
+      const listEl = document.getElementById('savedLessonsList');
+      listEl.innerHTML = '';
+
+      state.lessons.forEach(lesson => {
+        const isCurrent = lesson.id === state.currentLessonId;
+        const pill = document.createElement('button');
+        pill.className = `px-3 py-1.5 rounded-xl text-xs font-viet font-semibold border transition cursor-pointer truncate max-w-[220px] ${
+          isCurrent
+            ? 'theme-accent-bg text-white border-transparent shadow-xs'
+            : 'subtle-bg theme-border theme-text hover:opacity-80'
+        }`;
+        pill.textContent = lesson.title;
+        pill.onclick = () => selectLesson(lesson.id, false);
+        listEl.appendChild(pill);
+      });
+    }
+
+    function createNewBlankLesson() {
+      const newId = 'lesson-' + Date.now();
+      const newLesson = {
+        id: newId,
+        title: `Bài mới #${state.lessons.length + 1}`,
+        content: `Xin chào! | Hello!\nMời các bạn lặp lại theo tôi. | Please repeat after me.`
+      };
+      state.lessons.unshift(newLesson);
+      persistLessons();
+      selectLesson(newId, false);
+      document.getElementById('lessonTitleInput').focus();
+    }
+
+    function saveLessonToStorage() {
+      const title = document.getElementById('lessonTitleInput').value.trim() || 'Untitled Vietnamese Lesson';
+      const content = document.getElementById('lessonContentInput').value.trim();
+
+      const idx = state.lessons.findIndex(l => l.id === state.currentLessonId);
+      if (idx !== -1) {
+        state.lessons[idx].title = title;
+        state.lessons[idx].content = content;
+      } else {
+        const newId = 'lesson-' + Date.now();
+        state.lessons.unshift({ id: newId, title, content });
+        state.currentLessonId = newId;
+      }
+
+      persistLessons();
+      renderSavedLessonsList();
+      document.getElementById('activeLessonTitle').textContent = title;
+      showToast('Lesson saved to browser!');
+    }
+
+    function applyLessonAndStart() {
+      saveLessonToStorage();
+      const lesson = state.lessons.find(l => l.id === state.currentLessonId);
+      state.sections = parseLessonContent(lesson.content);
+      state.currentSectionIndex = 0;
+      state.revealedLineCount = 1;
+      const firstLine = state.sections[0][0];
+      state.revealedWordCount = state.stepGranularity === 'word' ? 1 : (firstLine ? firstLine.words.length : 0);
+      toggleEditorDrawer(false);
+      renderStage(true);
+    }
+
+    function deleteCurrentLesson() {
+      if (state.lessons.length <= 1) {
+        showToast('Keep at least one lesson in library.');
+        return;
+      }
+      state.lessons = state.lessons.filter(l => l.id !== state.currentLessonId);
+      persistLessons();
+      selectLesson(state.lessons[0].id, false);
+      showToast('Lesson deleted.');
+    }
+
+    // =========================================================================
+    // 9B. JSON EXPORT, COPY & IMPORT (WITH DRAG-AND-DROP & VALIDATION)
+    // =========================================================================
+    function slugifyFilename(str) {
+      return (str || 'vietnamese-lesson')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 50) || 'vietnamese-lesson';
+    }
+
+    function downloadJsonFile(dataObj, filename) {
+      const jsonStr = JSON.stringify(dataObj, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportCurrentLessonJson() {
+      // Sync latest unsaved edits in the editor fields before exporting
+      const title = document.getElementById('lessonTitleInput').value.trim() || 'Untitled Vietnamese Lesson';
+      const content = document.getElementById('lessonContentInput').value.trim();
+
+      const payload = {
+        app: 'Vietnamese Lesson Teleprompter',
+        version: '1.0',
+        type: 'single-lesson',
+        exportedAt: new Date().toISOString(),
+        lesson: {
+          title,
+          content
+        }
+      };
+
+      const filename = `${slugifyFilename(title)}.json`;
+      downloadJsonFile(payload, filename);
+      showToast(`Exported "${title}.json"`);
+    }
+
+    function exportAllLessonsJson() {
+      // Save any active edits first so nothing is missed in full backup
+      saveLessonToStorage();
+
+      const payload = {
+        app: 'Vietnamese Lesson Teleprompter',
+        version: '1.0',
+        type: 'lesson-library-backup',
+        exportedAt: new Date().toISOString(),
+        count: state.lessons.length,
+        lessons: state.lessons.map(l => ({
+          title: l.title,
+          content: l.content
+        }))
+      };
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      downloadJsonFile(payload, `vietnamese-lessons-backup-${dateTag}.json`);
+      showToast(`Exported ${state.lessons.length} lesson${state.lessons.length === 1 ? '' : 's'}!`);
+    }
+
+    function copyCurrentLessonJson() {
+      const title = document.getElementById('lessonTitleInput').value.trim() || 'Untitled Vietnamese Lesson';
+      const content = document.getElementById('lessonContentInput').value.trim();
+
+      const payload = {
+        app: 'Vietnamese Lesson Teleprompter',
+        version: '1.0',
+        type: 'single-lesson',
+        lesson: { title, content }
+      };
+
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const tempArea = document.createElement('textarea');
+      tempArea.value = jsonStr;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast('Lesson JSON copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy JSON to clipboard.');
+      } finally {
+        document.body.removeChild(tempArea);
+      }
+    }
+
+    function triggerJsonFilePicker() {
+      const input = document.getElementById('jsonFileInput');
+      input.value = '';
+      input.click();
+    }
+
+    function handleJsonFileInput(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      processImportedJsonFile(file);
+    }
+
+    function processImportedJsonFile(file) {
+      if (!file.name.toLowerCase().endsWith('.json') && file.type !== 'application/json') {
+        showToast('Please select a valid .json file.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const raw = JSON.parse(e.target.result);
+          const extracted = extractLessonsFromJson(raw);
+
+          if (!extracted || extracted.length === 0) {
+            showToast('No valid Vietnamese lessons found in JSON.');
+            return;
+          }
+
+          state.pendingImportedLessons = extracted;
+          openImportModal(extracted);
+        } catch (err) {
+          console.error('JSON Parse Error:', err);
+          showToast('Invalid JSON format. Please check the file.');
+        }
+      };
+      reader.onerror = () => {
+        showToast('Failed to read the selected file.');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function extractLessonsFromJson(data) {
+      let candidates = [];
+
+      if (Array.isArray(data)) {
+        candidates = data;
+      } else if (data && typeof data === 'object') {
+        if (Array.isArray(data.lessons)) {
+          candidates = data.lessons;
+        } else if (data.lesson && typeof data.lesson === 'object') {
+          candidates = [data.lesson];
+        } else if (typeof data.content === 'string' || typeof data.title === 'string') {
+          candidates = [data];
+        }
+      }
+
+      return candidates
+        .filter(item => item && typeof item === 'object' && typeof item.content === 'string' && item.content.trim().length > 0)
+        .map((item, idx) => ({
+          id: `lesson-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          title: (typeof item.title === 'string' && item.title.trim()) ? item.title.trim() : `Imported Lesson #${idx + 1}`,
+          content: item.content.trim()
+        }));
+    }
+
+    function openImportModal(lessonsList) {
+      const modal = document.getElementById('importModal');
+      const summary = document.getElementById('importModalSummary');
+      const preview = document.getElementById('importPreviewList');
+
+      const count = lessonsList.length;
+      summary.textContent = `Found ${count} valid lesson${count === 1 ? '' : 's'} in this JSON file. How would you like to import ${count === 1 ? 'it' : 'them'}?`;
+
+      preview.innerHTML = '';
+      lessonsList.forEach((l, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 py-1 border-b last:border-b-0 theme-border';
+        const lineCount = l.content.split('\n').map(x => x.trim()).filter(x => x && x !== '---').length;
+        row.innerHTML = `
+          <span class="font-semibold truncate theme-text">${i + 1}. ${escapeHtml(l.title)}</span>
+          <span class="text-[11px] theme-muted shrink-0">${lineCount} phrases</span>
+        `;
+        preview.appendChild(row);
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeImportModal() {
+      const modal = document.getElementById('importModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.pendingImportedLessons = [];
+    }
+
+    function confirmJsonImport(mode) {
+      const imported = state.pendingImportedLessons;
+      if (!imported || imported.length === 0) {
+        closeImportModal();
+        return;
+      }
+
+      if (mode === 'replace') {
+        state.lessons = imported;
+      } else {
+        // Merge: prepend imported lessons with fresh unique IDs so existing lessons are preserved safely
+        state.lessons = [...imported, ...state.lessons];
+      }
+
+      persistLessons();
+      closeImportModal();
+      selectLesson(imported[0].id, false);
+      showToast(`Imported ${imported.length} lesson${imported.length === 1 ? '' : 's'} successfully!`);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Drag-and-Drop JSON support inside Lesson Editor Drawer
+    (function setupJsonDragAndDrop() {
+      const drawer = document.getElementById('editorDrawer');
+      const overlay = document.getElementById('jsonDropOverlay');
+      let dragCounter = 0;
+
+      drawer.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        overlay.classList.remove('hidden');
+      });
+
+      drawer.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+
+      drawer.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          overlay.classList.add('hidden');
+        }
+      });
+
+      drawer.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        overlay.classList.add('hidden');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) {
+          processImportedJsonFile(file);
+        }
+      });
+    })();
+
+    // =========================================================================
+    // 10. KEYBOARD SHORTCUTS & TOAST NOTIFICATIONS
+    // =========================================================================
+    document.addEventListener('keydown', (e) => {
+      // Ignore shortcuts while typing in inputs/textarea
+      const tag = e.target.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+        if (e.key === 'Escape' && state.isDrawerOpen) {
+          toggleEditorDrawer(false);
+        }
+        return;
+      }
+
+      if (e.key === 'Escape' && state.isDrawerOpen) {
+        toggleEditorDrawer(false);
+        return;
+      }
+
+      if (state.isDrawerOpen) return;
+
+      switch (e.key) {
+        case ' ':
+        case 'ArrowRight':
+        case 'Enter':
+          e.preventDefault();
+          stepForward();
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          stepBackward();
+          break;
+        case 'r':
+        case 'R':
+          resetPresentation();
+          break;
+        case 't':
+        case 'T':
+          toggleTranslations();
+          break;
+        case 'e':
+        case 'E':
+          e.preventDefault();
+          toggleEditorDrawer(true);
+          break;
+        case 'f':
+        case 'F':
+          toggleFullscreen();
+          break;
+      }
+    });
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('translate-x-full', 'opacity-0');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('translate-x-full', 'opacity-0');
+      }, 2400);
+    }
+  </script>
+</body>
+</html>
